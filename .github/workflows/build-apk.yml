@@ -1,36 +1,37 @@
-﻿name: Build Flutter APK
+name: Not for biggeners!
 
-"on":
-push:
-branches: [ main ]
-workflow_dispatch:
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-  - name: Checkout code
-    uses: actions/checkout@v4
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-  - name: Set up Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: 'temurin'
-      java-version: '17'
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
-  - name: Set up Flutter
-    uses: subosito/flutter-action@v2
-    with:
-      channel: 'stable'
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
 
-  - name: Install dependencies
-    run: flutter pub get
+      - name: Install dependencies
+        run: flutter pub get
 
-  - name: Build split release APKs
-    run: flutter build apk --release --split-per-abi
+      - name: Build split release APKs
+        run: flutter build apk --release --split-per-abi
 
-  - name: Upload APK artifacts
-    uses: actions/upload-artifact@v4
-    with:
-      name: release-apks
-      path: build/app/outputs/flutter-apk/*.apk
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apks
+          path: build/app/outputs/flutter-apk/*.apk
