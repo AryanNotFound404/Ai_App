@@ -8,12 +8,19 @@ const kAccent = Color(0xFF3B82F6);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await AppDb.init();
-  runApp(const BookIndexerApp());
+  String? startupError;
+  try {
+    await AppDb.init();
+  } catch (e, st) {
+    startupError = '$e\n$st';
+  }
+  runApp(BookIndexerApp(startupError: startupError));
 }
 
 class BookIndexerApp extends StatelessWidget {
-  const BookIndexerApp({super.key});
+  final String? startupError;
+  const BookIndexerApp({super.key, this.startupError});
+
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Book Indexer',
@@ -25,6 +32,20 @@ class BookIndexerApp extends StatelessWidget {
           appBarTheme: const AppBarTheme(backgroundColor: kBg, elevation: 0, centerTitle: false),
           useMaterial3: true,
         ),
-        home: const HomeScreen(),
+        home: startupError != null
+            ? Scaffold(
+                body: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: SingleChildScrollView(
+                      child: Text(
+                        'Startup Error:\n\n$startupError',
+                        style: const TextStyle(color: Colors.redAccent, fontSize: 13),
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            : const HomeScreen(),
       );
 }

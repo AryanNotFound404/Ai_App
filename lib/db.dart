@@ -61,23 +61,46 @@ class AppDb {
   final Database db;
   final String root;
 
+    static String? initError;
+
+  static Future<void> _createSchema(Database db) async {
+    await db.execute('CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, created_at INTEGER NOT NULL)');
+    await db.execute('CREATE TABLE IF NOT EXISTS pages(id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER NOT NULL, idx INTEGER NOT NULL, src TEXT NOT NULL, path TEXT, indexed INTEGER NOT NULL DEFAULT 0)');
+    await db.execute('CREATE INDEX IF NOT EXISTS pages_project ON pages(project_id, indexed)');
+    await db.execute('CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER NOT NULL, role TEXT NOT NULL, text TEXT NOT NULL, image_path TEXT, query_text TEXT, matches TEXT, created_at INTEGER NOT NULL)');
+    await db.execute("CREATE VIRTUAL TABLE IF NOT EXISTS page_fts USING fts5(text, project_id UNINDEXED, page_id UNINDEXED, tokenize='unicode61')");
+  }
+
   static Future<void> init() async {
-    sqfliteFfiInit();
+    initError = null;
     final dir = await getApplicationDocumentsDirectory();
-    final db = await databaseFactoryFfi.openDatabase(
-      p.join(dir.path, 'book_indexer.db'),
-      options: OpenDatabaseOptions(
-        version: 1,
-        onCreate: (db, _) async {
-          await db.execute('CREATE TABLE projects(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, created_at INTEGER NOT NULL)');
-          await db.execute('CREATE TABLE pages(id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER NOT NULL, idx INTEGER NOT NULL, src TEXT NOT NULL, path TEXT, indexed INTEGER NOT NULL DEFAULT 0)');
-          await db.execute('CREATE INDEX pages_project ON pages(project_id, indexed)');
-          await db.execute('CREATE TABLE messages(id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER NOT NULL, role TEXT NOT NULL, text TEXT NOT NULL, image_path TEXT, query_text TEXT, matches TEXT, created_at INTEGER NOT NULL)');
-          await db.execute("CREATE VIRTUAL TABLE page_fts USING fts5(text, project_id UNINDEXED, page_id UNINDEXED, tokenize='unicode61')");
-        },
-      ),
-    );
-    I = AppDb._(db, dir.path);
+    final dbPathFile = p.join(dir.path, 'book_indexer.db');
+    try {
+      final db = await databaseFactory.openDatabase(
+        dbPathFile,
+        options: OpenDatabaseOptions(
+          version: 1,
+          onCreate: (db, _) => _createSchema(db),
+        ),
+      );
+      I = AppDb._(db, dir.path);
+    } catch (e1) {
+      try {
+        sqfliteFfiInit();
+        databaseFactory = databaseFactoryFfi;
+        final db = await databaseFactoryFfi.openDatabase(
+          dbPathFile,
+          options: OpenDatabaseOptions(
+            version: 1,
+            onCreate: (db, _) => _createSchema(db),
+          ),
+        );
+        I = AppDb._(db, dir.path);
+      } catch (e2) {
+        initError = 'DB init failed: $e1 | FFI fallback: $e2';
+        rethrow;
+      }
+    }
   }
 
   String projectDir(int id) {
