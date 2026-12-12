@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 import 'chat_screen.dart';
@@ -148,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                           leading: const CircleAvatar(backgroundColor: kBg, child: Icon(Icons.menu_book_rounded, color: kAccent)),
                           title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text(complete ? '${p.total} pages · indexed' : '${p.total} pages · indexing ${p.done}/${p.total}'),
+                          subtitle: Text(complete ? '${p.total} pages Â· indexed' : '${p.total} pages Â· indexing ${p.done}/${p.total}'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () async {
                             await Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(projectId: p.id, name: p.name)));

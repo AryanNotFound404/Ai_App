@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -161,7 +161,7 @@ class AppDb {
     final r = await db.rawQuery('''
       SELECT pages.id AS pid, pages.idx AS idx, pages.path AS path,
              bm25(page_fts) AS score,
-             snippet(page_fts, 0, '[[', ']]', ' … ', 48) AS snip
+             snippet(page_fts, 0, '[[', ']]', ' â€¦ ', 48) AS snip
       FROM page_fts JOIN pages ON pages.id = page_fts.page_id
       WHERE page_fts MATCH ? AND page_fts.project_id = ?
       ORDER BY score LIMIT ?''', [match, pid, limit]);
