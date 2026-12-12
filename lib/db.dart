@@ -110,8 +110,7 @@ class AppDb {
     await b.commit(noResult: true);
   }
 
-  Future<int> pageCount(int pid) async => Sqflite.firstIntValue(
-      await db.rawQuery('SELECT COUNT(*) FROM pages WHERE project_id = ?', [pid])) ?? 0;
+  Future<int> pageCount(int pid) async { final r = await db.rawQuery('SELECT COUNT(*) FROM pages WHERE project_id = ?', [pid]); if (r.isEmpty || r.first.values.isEmpty) return 0; final v = r.first.values.first; return v is int ? v : int.tryParse("$v") ?? 0; }
 
   Future<int> indexedCount(int pid) async => Sqflite.firstIntValue(await db.rawQuery(
       'SELECT COUNT(*) FROM pages WHERE project_id = ? AND indexed = 1', [pid])) ?? 0;
