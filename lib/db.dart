@@ -1,5 +1,4 @@
-﻿import 'package:sqflite/sqflite.dart';
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -47,6 +46,13 @@ List<String> tokenize(String s) {
     if (seen.length >= 40) break;
   }
   return seen.toList();
+}
+
+Future<int> _countQuery(Database db, String sql, List<Object?> args) async {
+  final r = await db.rawQuery(sql, args);
+  if (r.isEmpty || r.first.values.isEmpty) return 0;
+  final v = r.first.values.first;
+  return v is int ? v : int.tryParse('$v') ?? 0;
 }
 
 class AppDb {
@@ -112,8 +118,7 @@ class AppDb {
 
   Future<int> pageCount(int pid) async { final r = await db.rawQuery('SELECT COUNT(*) FROM pages WHERE project_id = ?', [pid]); if (r.isEmpty || r.first.values.isEmpty) return 0; final v = r.first.values.first; return v is int ? v : int.tryParse("$v") ?? 0; }
 
-  Future<int> indexedCount(int pid) async => Sqflite.firstIntValue(await db.rawQuery(
-      'SELECT COUNT(*) FROM pages WHERE project_id = ? AND indexed = 1', [pid])) ?? 0;
+  Future<int> indexedCount(int pid) async => _countQuery(db, 'SELECT COUNT(*) FROM pages WHERE project_id = ? AND indexed = 1', [pid]);
 
   Future<List<PageRow>> pendingPages(int pid) async {
     final r = await db.query('pages', where: 'project_id = ? AND indexed = 0', whereArgs: [pid], orderBy: 'idx');
