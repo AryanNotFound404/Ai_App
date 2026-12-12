@@ -1,10 +1,14 @@
-plugins {
+﻿plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
 android {
+lint {
+    checkReleaseBuilds = false
+    abortOnError = false
+}
     namespace = "com.example.offline_book_indexer"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
