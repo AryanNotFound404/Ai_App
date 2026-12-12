@@ -1,4 +1,5 @@
-﻿import 'dart:convert';
+﻿import 'package:flutter/foundation.dart';
+import 'dart:convert';
 import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -73,6 +74,9 @@ class AppDb {
 
   static Future<void> init() async {
     initError = null;
+    if (kIsWeb) {
+      throw UnsupportedError('Local SQLite storage is not supported on Flutter Web. Test on Android APK/emulator.');
+    }
     final dir = await getApplicationDocumentsDirectory();
     final dbPathFile = p.join(dir.path, 'book_indexer.db');
     try {
